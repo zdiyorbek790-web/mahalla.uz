@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Mahalla.uz — mahalla ma'lumotlarini boshqarish"
+    />
+    <title>Mahalla.uz — Boshqaruv paneli</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/style.css?v=employee-details" />
+    <script src="/static/app.js?v=employee-details" defer></script>
+  </head>
+  <body>
+    <div class="ambient-orbs" aria-hidden="true">
+      <span class="orb orb-teal"></span>
+      <span class="orb orb-violet"></span>
+      <span class="orb orb-amber"></span>
+      <span class="orb orb-blue"></span>
+    </div>
+    <div id="fetch-progress" class="fetch-progress" aria-hidden="true"></div>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="/" aria-label="Mahalla.uz bosh sahifa">
+          <span class="brand-mark">M</span>
+          <span>mahalla<span class="brand-dot">.uz</span></span>
+        </a>
+        <p class="sidebar-caption">BOSHQARUV</p>
+        <nav id="navigation" class="navigation" aria-label="Bo'limlar"></nav>
+        <div class="sidebar-footer">
+          <span class="status-dot"></span>
+          <span id="connection-status">Ulanmoqda...</span>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <p>Boshqaruv <span>/</span> <strong id="breadcrumb">Xodimlar</strong></p>
+          <div class="user-badge"><span>H</span> Hokimiyat</div>
+        </header>
+
+        <section class="page-content">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">MA'LUMOTLAR BAZASI</p>
+              <h1 id="page-title">Xodimlar</h1>
+              <p id="page-description" class="page-description">
+                Tizimdagi xodimlar ro'yxati va ma'lumotlari.
+              </p>
+            </div>
+            <div class="page-actions">
+              <label class="search-box">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="11" cy="11" r="6.5"></circle>
+                  <path d="m16 16 4 4"></path>
+                </svg>
+                <input id="record-search" type="search" aria-label="Xodimni qidirish" placeholder="Xodimni qidirish" autocomplete="off" />
+              </label>
+              <button id="add-record" class="button button-primary" type="button">
+                <svg class="add-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                Yangi yozuv
+              </button>
+            </div>
+          </div>
+
+          <section class="summary-grid" aria-label="Bo'lim ko'rsatkichlari">
+            <article class="summary-card">
+              <span class="summary-icon summary-icon-green" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"></path><path d="M8 8h8M8 12h8M8 16h5"></path></svg>
+              </span>
+              <div>
+                <p class="summary-label">Jami yozuvlar</p>
+                <p id="summary-records" class="summary-value">—</p>
+                <p class="summary-hint">Tanlangan bo'limda</p>
+              </div>
+            </article>
+            <article class="summary-card">
+              <span class="summary-icon summary-icon-blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"></rect><path d="M4 9h16M9 4v16M15 4v16"></path></svg>
+              </span>
+              <div>
+                <p class="summary-label">Maydonlar</p>
+                <p id="summary-fields" class="summary-value">—</p>
+                <p class="summary-hint">Jadval ustunlari</p>
+              </div>
+            </article>
+            <article class="summary-card">
+              <span class="summary-icon summary-icon-amber" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M19 5 5 19M8 5h11v11"></path><path d="M5 5h.01M5 12h.01M12 19h.01"></path></svg>
+              </span>
+              <div>
+                <p class="summary-label">Ma'lumot manbasi</p>
+                <p id="summary-source" class="summary-value summary-source">—</p>
+                <p id="summary-schema" class="summary-hint">Ma'lumotlar bazasi</p>
+              </div>
+            </article>
+          </section>
+
+          <section class="data-card" aria-label="Yozuvlar">
+            <div class="card-toolbar">
+              <div>
+                <h2 id="table-title">Barcha xodimlar</h2>
+                <p id="record-count" class="muted">Ma'lumotlar yuklanmoqda...</p>
+              </div>
+              <button id="refresh-records" class="button button-secondary" type="button">
+                Yangilash
+              </button>
+            </div>
+            <div id="notice" class="notice" role="status" hidden></div>
+            <div class="table-wrap">
+              <table aria-label="Xodimlar ro'yxati">
+                <thead id="table-head"></thead>
+                <tbody id="table-body"></tbody>
+              </table>
+              <div id="empty-state" class="empty-state" hidden>
+                <span class="empty-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4 4"></path></svg>
+                </span>
+                <h3>Hozircha yozuvlar yo'q</h3>
+                <p>Birinchi yozuvni qo'shish uchun yuqoridagi tugmani bosing.</p>
+              </div>
+            </div>
+            <div class="pagination">
+              <span id="page-indicator">1-sahifa</span>
+              <div>
+                <button id="previous-page" class="button button-secondary" type="button">
+                  Oldingi
+                </button>
+                <button id="next-page" class="button button-secondary" type="button">
+                  Keyingi
+                </button>
+              </div>
+            </div>
+          </section>
+          <p class="page-footnote">Mahalla.uz <span>·</span> Ma'lumotlar boshqaruvi</p>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="record-dialog" class="record-dialog">
+      <form id="record-form">
+        <div class="dialog-heading">
+          <div>
+            <p class="eyebrow">YOZUV MA'LUMOTLARI</p>
+            <h2 id="dialog-title">Yangi yozuv</h2>
+            <p id="dialog-subtitle" class="dialog-subtitle"></p>
+          </div>
+          <button id="close-dialog" class="icon-button" type="button" aria-label="Yopish">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+          </button>
+        </div>
+        <div id="form-fields" class="form-fields"></div>
+        <p id="form-error" class="form-error" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button id="cancel-dialog" class="button button-secondary" type="button">
+            Bekor qilish
+          </button>
+          <button id="save-record" class="button button-primary" type="submit">
+            Saqlash
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="delete-dialog" class="record-dialog confirm-dialog">
+      <div class="confirm-content">
+        <span class="confirm-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 8v5M12 16.5h.01"></path></svg>
+        </span>
+        <p class="eyebrow">TASDIQLASH</p>
+        <h2>Yozuvni o'chirasizmi?</h2>
+        <p id="delete-description" class="confirm-description">
+          Bu amalni ortga qaytarib bo'lmaydi.
+        </p>
+        <p id="delete-error" class="form-error" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button id="cancel-delete" class="button button-secondary" type="button">
+            Bekor qilish
+          </button>
+          <button id="confirm-delete" class="button button-danger" type="button">
+            O'chirish
+          </button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="employee-dialog" class="record-dialog">
+      <div class="employee-dialog-content">
+        <div class="dialog-heading">
+          <div>
+            <p class="eyebrow">XODIM MA'LUMOTLARI</p>
+            <h2>Xodim haqida</h2>
+          </div>
+          <button id="close-employee-dialog" class="icon-button" type="button" aria-label="Yopish">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+          </button>
+        </div>
+        <p id="employee-loading" class="dialog-subtitle">Ma'lumotlar yuklanmoqda...</p>
+        <dl id="employee-details" class="employee-detail-list" hidden></dl>
+        <p id="employee-error" class="form-error" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button id="close-employee-dialog-footer" class="button button-secondary" type="button">
+            Yopish
+          </button>
+        </div>
+      </div>
+    </dialog>
+  </body>
+</html>
